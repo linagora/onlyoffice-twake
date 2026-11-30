@@ -4,8 +4,9 @@
 # a base Document Server image. The plugin runs on the stock editor API: no sdkjs
 # is replaced.
 #
-# The build context (plugins/twake-scribe/) is assembled by build-scribe.sh; every
-# folder of plugins/ is copied into the plugin directory.
+# The build context (plugins/twake-scribe/) is assembled by build-scribe.sh, or by
+# ../euro-office/build.sh, which adds the plugin bootstrap files (plugins/v1/);
+# every folder of plugins/ is copied into the plugin directory.
 # BASE_IMAGE selects the foundation: point it at stock
 # onlyoffice/documentserver:9.4.0.1 or at the analytics-free image from this repo.
 # PLUGIN_DIR is the plugin directory of the base: OnlyOffice's by default, set it
