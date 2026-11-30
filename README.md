@@ -128,7 +128,7 @@ Checked on served builds:
 | `analytics-removal.patch` | GA removal, applies onto web-apps `9.4.0` base `1993a6d8` |
 | `build-webapps.sh` | Clone + patch + grunt build -> `dist/apps/` |
 | `dist/` | Analytics-free overlay (`Dockerfile`) + multi-arch push engine (`push-multiarch.sh`); see `dist/README.md` |
-| `scribe/` | Scribe overlay (`Dockerfile`, `build-scribe.sh`); see `scribe/README.md` |
+| `scribe/` | Scribe overlay (`Dockerfile`, `build-plugin.sh`, `build-scribe.sh`); see `scribe/README.md` |
 | `.github/workflows/` | CI: build on PR, publish `latest` on `main`, publish a version on a `v*` tag |
 
 `web-apps/`, `dist/apps/`, and `node_modules/` are generated and git-ignored.

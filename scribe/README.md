@@ -7,11 +7,12 @@ base image. The plugin comes from
 document to its AI assistant, and write the answers back. It runs on the stock
 editor API, so the image replaces no sdkjs bundle.
 
-`build-scribe.sh` builds the plugin at the pinned Twake Drive commit with Twake
-Drive's own `build.mjs` (in a `node:24-slim` container, with only `marked`, the
-Markdown reader the plugin imports, installed), assembles the overlay context, and
-hands off to [`../dist/push-multiarch.sh`](../dist/) to build and push multi-arch.
-The overlay Dockerfile is `Dockerfile`, COPY-only, so no arm64 emulation is needed.
+`build-plugin.sh` builds the plugin from Twake Drive with Twake Drive's own
+`build.mjs` (in a `node:24-slim` container, with only `marked`, the Markdown reader
+the plugin imports, installed). `build-scribe.sh` assembles the overlay context with
+it and hands off to [`../dist/push-multiarch.sh`](../dist/) to build and push
+multi-arch. The overlay Dockerfile is `Dockerfile`, COPY-only, so no arm64 emulation
+is needed.
 
 ## OnlyOffice version
 
@@ -49,9 +50,10 @@ Environment:
 | `TWAKE_DRIVE_REF` | `master` | Twake Drive ref the plugin is built from (commit, tag or branch) |
 | `TWAKE_DRIVE_REPO` | `linagora/twake-drive` | plugin source repo |
 
-`build-scribe.sh` checks that the plugin is the Twake Scribe one with its Markdown
-reader before baking. The Document Server serves its plugins under a path that
-changes when it starts, so a new image needs no cache-bust stamp.
+`build-plugin.sh` reads the two `TWAKE_DRIVE_*` variables, and checks that the
+plugin is the Twake Scribe one with its Markdown reader. The Document Server serves
+its plugins under a path that changes when it starts, so a new image needs no
+cache-bust stamp.
 
 ## Smoke test
 
