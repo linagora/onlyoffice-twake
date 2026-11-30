@@ -26,3 +26,11 @@ jobs:
       image_tag: latest
       base_tag: latest
     secrets: inherit
+
+  # Its base is Euro-Office's, so it does not wait for the jobs above.
+  euro-office:
+    name: Publish Euro-Office latest
+    uses: ./.github/workflows/publish-euro-office.yml
+    with:
+      image_tag: latest
+    secrets: inherit

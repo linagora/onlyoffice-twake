@@ -20,10 +20,20 @@ jobs:
       version: ${{ needs.publish.outputs.version }}
     secrets: inherit
 
+  # Its base is Euro-Office's: it waits for the publish job only for the version
+  # that job extracts from the tag.
+  euro-office:
+    name: Publish Euro-Office image
+    needs: [publish]
+    uses: ./.github/workflows/publish-euro-office.yml
+    with:
+      version: ${{ needs.publish.outputs.version }}
+    secrets: inherit
+
   release:
     name: Create GitHub release
-    # Only cut a release once both images of the family are on Harbor.
-    needs: [publish, scribe]
+    # Only cut a release once every image of the family is on Harbor.
+    needs: [publish, scribe, euro-office]
     runs-on: ubuntu-latest
     permissions:
       contents: write
