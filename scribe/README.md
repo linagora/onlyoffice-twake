@@ -14,6 +14,11 @@ it and hands off to [`../dist/push-multiarch.sh`](../dist/) to build and push
 multi-arch. The overlay Dockerfile is `Dockerfile`, COPY-only, so no arm64 emulation
 is needed.
 
+The Dockerfile copies every folder of the context's `plugins/` into the plugin
+directory of the base, the `PLUGIN_DIR` build argument. It defaults to OnlyOffice's
+(`/var/www/onlyoffice/documentserver/sdkjs-plugins`); a Document Server that keeps
+its plugins elsewhere sets it, so the same overlay serves it.
+
 ## OnlyOffice version
 
 The overlay does not check the base version. The plugin needs OnlyOffice 9.2 or
@@ -49,6 +54,7 @@ Environment:
 | `BASE_IMAGE` | (required) | foundation image |
 | `TWAKE_DRIVE_REF` | `master` | Twake Drive ref the plugin is built from (commit, tag or branch) |
 | `TWAKE_DRIVE_REPO` | `linagora/twake-drive` | plugin source repo |
+| `PLUGIN_DIR` | OnlyOffice's | plugin directory of the base |
 
 `build-plugin.sh` reads the two `TWAKE_DRIVE_*` variables, and checks that the
 plugin is the Twake Scribe one with its Markdown reader. The Document Server serves

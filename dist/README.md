@@ -39,6 +39,7 @@ Environment:
 | `IMAGE` | target `repo:tag` (required) |
 | `CONTEXT` | build context dir (default `dist/`) |
 | `BASE_IMAGE` | passed as `--build-arg BASE_IMAGE` when the Dockerfile takes one |
+| `PLUGIN_DIR` | passed as `--build-arg PLUGIN_DIR` when set (the Scribe overlay's plugin directory) |
 | `PLATFORMS` | platforms to build (default `linux/amd64,linux/arm64`) |
 | `BLOB_CHUNK` | chunk size in bytes (default `16000000`) |
 

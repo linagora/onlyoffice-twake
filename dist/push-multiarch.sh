@@ -24,8 +24,8 @@
 #   IMAGE=harbor.example.com/twake-workplace/onlyoffice-noanalytics:latest \
 #     dist/push-multiarch.sh
 #
-#   # generic (used by the Scribe build):
-#   IMAGE=<repo:tag> CONTEXT=<dir> BASE_IMAGE=<img> \
+#   # generic (used by the Scribe build), PLUGIN_DIR optional:
+#   IMAGE=<repo:tag> CONTEXT=<dir> BASE_IMAGE=<img> PLUGIN_DIR=<dir> \
 #     dist/push-multiarch.sh
 set -euo pipefail
 
@@ -81,6 +81,7 @@ fi
 # --- build a multi-arch OCI layout, then push it chunked ---------------------
 BUILD_ARGS=()
 [ -n "${BASE_IMAGE:-}" ] && BUILD_ARGS+=(--build-arg "BASE_IMAGE=${BASE_IMAGE}")
+[ -n "${PLUGIN_DIR:-}" ] && BUILD_ARGS+=(--build-arg "PLUGIN_DIR=${PLUGIN_DIR}")
 
 docker buildx inspect oo-builder >/dev/null 2>&1 || \
   docker buildx create --name oo-builder --driver docker-container --bootstrap >/dev/null
