@@ -5,8 +5,8 @@ carries the Scribe addon gets published, and how to reproduce it locally when yo
 need to debug it.
 
 The variant is two images stacked: the analytics-free image (the base), then the
-Scribe overlay layered on top of it. The plugin source is pinned as a default in
-`scribe/build-scribe.sh`, so nothing is passed by hand.
+Scribe overlay layered on top of it. The plugin is built from Twake Drive's `master`
+unless a ref is given, so nothing is passed by hand.
 
 | Result image | Base | Analytics | Scribe |
 |--------------|------|-----------|--------|
@@ -36,11 +36,11 @@ overlay sources have moved but the base has not.
 
 The workflow also takes a `twake_drive_ref`: the Twake Drive branch, tag or commit
 to build the plugin from, to publish a test image of a Twake Drive branch before it
-is merged. Leave it empty for the commit pinned in `build-scribe.sh`.
+is merged. Leave it empty to build from `master`.
 
-> **Reproducibility.** The plugin source is pinned to an immutable ref
-> (`TWAKE_DRIVE_REF`, a Twake Drive commit). Keep it that way: a branch there would
-> make two builds of the same release tag differ.
+> **Reproducibility.** Without a ref, the plugin comes from Twake Drive's `master` at
+> build time, so two builds of the same release tag can ship different plugins. The
+> build log names the commit it used.
 
 ## Building locally (debugging only)
 
