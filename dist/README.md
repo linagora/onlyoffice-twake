@@ -22,7 +22,8 @@ create or clean up.
 `regctl.sh` runs `regctl` with these settings: it downloads `regctl` (a pinned static
 binary) if it is not already on `PATH`, and reuses the `docker login` credentials of
 the registry, so no extra setup is needed. `push-multiarch.sh` pushes its images
-with it:
+with it, and [`../elixiroffice/build.sh`](../elixiroffice/) copies ElixirOffice's
+image into Harbor with it:
 
 ```bash
 dist/regctl.sh harbor.example.com image copy <source> harbor.example.com/<repo:tag>
