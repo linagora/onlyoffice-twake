@@ -1,7 +1,8 @@
 # Euro-Office image
 
-[Euro-Office](https://github.com/Euro-Office)'s Document Server with Twake Scribe,
-published to Harbor as `euro-office`, for `linux/amd64` and `linux/arm64`.
+[Euro-Office](https://github.com/Euro-Office)'s Document Server with Twake Scribe and
+without the accent band of its main editors, published to Harbor as `euro-office`,
+for `linux/amd64` and `linux/arm64`.
 
 | Tag | Published on |
 |-----|--------------|
@@ -22,7 +23,23 @@ its plugin directory, `/var/www/euro-office/documentserver/sdkjs-plugins`:
   Euro-Office image lacks, from Euro-Office's plugins repository, with their
   Apache-2.0 license and notices. See [`plugins/v1/README.md`](plugins/v1/README.md).
 
-The editors are Euro-Office's, unchanged.
+Apart from the stylesheets of the [accent band](#accent-band), the editors are
+Euro-Office's, unchanged.
+
+## Accent band
+
+Euro-Office 9.3.8's main editors (document, spreadsheet, presentation, PDF and
+Visio) draw a band of 6 px, of the color of the document type, at the top of their
+page, and move the editor down by as much. Their stylesheet, `main/app.css`, does it
+with the rules `:root body[data-editor-type] #viewport::before` and
+`:root body[data-editor-type] #viewport`, for the `data-editor-type` that their page,
+`main/index.html`, sets. In Twake Drive, the band shows under Drive's bar. No setting
+of the editors removes it.
+
+`build.sh` appends [`no-accent-band.css`](no-accent-band.css) to these five
+stylesheets: rules of the same selectors, after Euro-Office's, so that they win. It
+takes them from the first platform, for every platform. The smoke test checks that
+the image serves them with `no-accent-band.css` at their end, and reads that end only.
 
 ## Analytics
 
@@ -55,10 +72,12 @@ IMAGE=euro-office:local PUSH=false euro-office/build.sh
 `build.sh`:
 
 1. exports the editors of the base for each platform, and checks them;
-2. builds Twake Scribe and assembles the context of the overlay;
-3. builds the image for the platform of the Docker host, loads it, and runs
+2. appends `no-accent-band.css` to the stylesheets of the main editors;
+3. builds Twake Scribe and assembles the context of the overlay, with one more
+   `COPY` at the end of its Dockerfile, for these stylesheets;
+4. builds the image for the platform of the Docker host, loads it, and runs
    `smoke-test.sh` on it;
-4. unless `PUSH=false`, builds every platform and pushes one multi-arch tag with
+5. unless `PUSH=false`, builds every platform and pushes one multi-arch tag with
    [`../dist/push-multiarch.sh`](../dist/).
 
 It builds with the `oo-builder` buildx builder, which it creates when missing
@@ -80,7 +99,10 @@ from inside it that the Document Server:
 - serves its editor API script, `/web-apps/apps/api/documents/api.js`;
 - serves Twake Scribe from its plugin directory, and lists it in `/plugins.json`;
 - serves the bootstrap files of `plugins/v1`, with their license and notices,
-  unchanged.
+  unchanged;
+- serves the stylesheet of each main editor with `no-accent-band.css` at its end,
+  through the redirect of `/web-apps/apps/` to its path with the Document Server's
+  version, as a browser follows it.
 
 It waits up to `STARTUP_TIMEOUT` seconds for the healthcheck, and stops and removes
 the container at the end.

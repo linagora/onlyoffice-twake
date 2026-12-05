@@ -1,0 +1,11 @@
+/* Linagora: no accent band above the editor. Euro-Office's main editors draw a band
+   of 6px, of the color of the document type, at the top of their page, and move the
+   editor down by as much: under the bar of Twake Drive, it shows as a band of color.
+   build.sh appends these rules to their stylesheets, after Euro-Office's rules of
+   the same selectors, so that they win. */
+:root body[data-editor-type] #viewport::before {
+  display: none;
+}
+:root body[data-editor-type] #viewport {
+  top: 0;
+}
