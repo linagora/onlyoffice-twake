@@ -23,11 +23,21 @@ TWAKE_SCRIBE_GUID='asc.{E4B4F030-94E5-48BE-A962-A6E87CB6262B}'
 ELIXIROFFICE_PLUGIN_FILES='README.md v1/plugins.js v1/plugins-ui.js v1/plugins.css'
 API_SCRIPT=/web-apps/apps/api/documents/api.js
 
+# The output of the origin check, shown when it fails.
+origin_check_log="$(mktemp)"
+container=""
+remove() {
+  rm -f "$origin_check_log"
+  if [ -n "$container" ]; then
+    docker stop "$container" >/dev/null
+    docker rm "$container" >/dev/null
+  fi
+}
+trap remove EXIT
+
 # The shared memory that ElixirOffice is deployed with.
 container="$(docker run -d --platform linux/amd64 --network none --shm-size 256m \
   -e JWT_ENABLED=false "$IMAGE")"
-remove() { docker stop "$container" >/dev/null; docker rm "$container" >/dev/null; }
-trap remove EXIT
 
 # The body of a page the container serves, as a browser gets it: compressed when
 # the server can.
@@ -72,14 +82,12 @@ else
 fi
 
 # The script that the Document Server wrote at start, from its template.
-checked="$(mktemp)"
-if get "$API_SCRIPT" | "$HERE/check-origin.sh" > "$checked" 2>&1; then
+if get "$API_SCRIPT" | "$HERE/check-origin.sh" > "$origin_check_log" 2>&1; then
   report ok "origin check of the editor API script"
 else
   report FAIL "origin check of the editor API script:"
-  sed 's/^/     /' "$checked"
+  sed 's/^/     /' "$origin_check_log"
 fi
-rm -f "$checked"
 
 if [ "$failed" -ne 0 ]; then
   echo "smoke test failed: $failed checks, $IMAGE"

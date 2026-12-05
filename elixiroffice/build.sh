@@ -48,8 +48,14 @@ EDITORS_DIR=/var/www/elixiroffice/documentserver/web-apps/apps
 API_DIR=$EDITORS_DIR/api/documents
 PLUGIN_DIR=/var/www/elixiroffice/documentserver/sdkjs-plugins
 
-WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+WORK="$(mktemp -d)"
 CTX="$WORK/context"
+container=""  # the container that the analytics check takes the editors from
+cleanup() {
+  if [ -n "$container" ]; then docker rm "$container" >/dev/null || true; fi
+  rm -rf "$WORK"
+}
+trap cleanup EXIT
 
 docker buildx inspect oo-builder >/dev/null 2>&1 || \
   docker buildx create --name oo-builder --driver docker-container --bootstrap >/dev/null
@@ -115,7 +121,7 @@ docker buildx build --builder oo-builder --platform "$PLATFORM" \
 echo "### analytics check"
 container="$(docker create --platform "$PLATFORM" "$IMAGE")"
 docker cp "$container:$EDITORS_DIR" - | tar -x -C "$WORK"
-docker rm "$container" >/dev/null
+docker rm "$container" >/dev/null; container=""
 chmod -R u+w "$WORK/apps"
 "$ROOT/euro-office/check-analytics.sh" "$WORK/apps"
 "$HERE/smoke-test.sh" "$IMAGE"
