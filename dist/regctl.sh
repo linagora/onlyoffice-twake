@@ -5,7 +5,8 @@
 # harbor.linagora.com sits behind a proxy that times out (504) on a single large
 # blob upload. regctl uploads each blob in small PATCH chunks instead, and resumes
 # from the last offset on failure (see README.md). push-multiarch.sh pushes its
-# images with it.
+# images with it, and ../elixiroffice/build.sh copies ElixirOffice's image into
+# Harbor with it.
 #
 # regctl is downloaded (a pinned static binary) if it is not already on PATH.
 #
