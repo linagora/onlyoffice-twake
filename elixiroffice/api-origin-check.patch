@@ -1,0 +1,54 @@
+The origin check of ElixirOffice's editor API script (api.js).
+
+ElixirOffice's api.js adds a message listener to the page that loads it, such as
+Drive's: the editor's frame sends it requests for the browser's status, for full
+screen and for the install prompt (elixirBrowserKeys). The listener handled them
+from any window, at any origin. With this patch, the page handles them only from
+the frame of an editor that api.js opened, at the origin it opened it on.
+
+build.sh applies it to api.js and to api.js.tpl, from which the Document Server
+writes api.js again at each start (documentserver-flush-cache.sh), and checks
+both with check-origin.js. Made on ElixirOffice v0.9.6.
+
+--- web-apps/apps/api/documents/api.js
++++ web-apps/apps/api/documents/api.js
+@@ -1279,6 +1279,10 @@
+ 
+         return params;
+     }
++
++    // Linagora: the frames of the editors that this script opens. Only they may send
++    // their requests to the page (elixirBrowserKeys, below).
++    var editorFrames = [];
+ 
+     function createIframe(config) {
+         var iframe = document.createElement("iframe");
+@@ -1301,6 +1305,7 @@
+             iframe.style.overflow = "hidden";
+             document.body.style.overscrollBehaviorY = "contain";
+ 		}
++        editorFrames.push(iframe);
+         return iframe;
+     }
+ 
+@@ -1379,9 +1384,19 @@
+         window.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); deferred = e; broadcast(); });
+         window.addEventListener('appinstalled', function() { deferred = null; broadcast(); });
+         document.addEventListener('fullscreenchange', function() { lock(); broadcast(); });
++        // Linagora: a request is handled only when it comes from the frame of an editor
++        // that this script opened, at the origin it opened it on.
++        function fromEditor(e) {
++            return editorFrames.some(function(f) {
++                // The frame's origin, as DocEditor computes its frameOrigin.
++                var pathArray = f.src.split('/');
++                var origin = pathArray[0] + '//' + pathArray[2];
++                return f.contentWindow === e.source && e.origin === origin;
++            });
++        }
+         window.addEventListener('message', function(e) {
+             var d = e.data && e.data.elixirBrowserKeys;
+-            if (!d || !e.source) return;
++            if (!d || !e.source || !fromEditor(e)) return;
+             if (d.ask === 'status') { try { e.source.postMessage({elixirBrowserKeysStatus: status()}, '*'); } catch (x) {} }
+             else if (d.do === 'install' && deferred) { var p = deferred; deferred = null; p.prompt(); broadcast(); }
+             else if (d.do === 'fullscreen' && document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().then(lock, function() {}); }
