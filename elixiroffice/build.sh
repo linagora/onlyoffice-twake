@@ -79,6 +79,16 @@ if "$HERE/check-origin.sh" < "$WORK/base/api.js" > "$WORK/base-check" 2>&1; then
     "see whether api-origin-check.patch is still needed." >&2
   exit 1
 fi
+cat "$WORK/base-check"
+# It must fail for that one reason: the check ran to its end, and the script
+# handled requests that it should have ignored, and every request of the editor.
+if ! grep -q '^origin check failed: [0-9]* requests$' "$WORK/base-check" \
+  || ! grep -q 'should be ignored$' "$WORK/base-check" \
+  || grep -q 'should be handled$' "$WORK/base-check"; then
+  echo "The origin check of the base's api.js failed for another reason:" \
+    "see its output above." >&2
+  exit 1
+fi
 echo "It handles the requests of other origins: it gets api-origin-check.patch."
 mkdir -p "$CTX/api"
 for file in api.js api.js.tpl; do

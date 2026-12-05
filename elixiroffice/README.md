@@ -51,7 +51,8 @@ It opens an editor with
 - from the editor's frame at another origin, and from another frame at the
   editor's origin: the status request must be ignored.
 
-`build.sh` runs it on the base's `api.js`, where it must fail, then on `api.js` and
+`build.sh` runs it on the base's `api.js`, where it must fail, and only because the
+script handles requests that it should ignore. It then runs it on `api.js` and
 `api.js.tpl` with the patch, where it must pass. The smoke test runs it on the
 script that the container serves.
 
