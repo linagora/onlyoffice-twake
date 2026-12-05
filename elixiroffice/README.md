@@ -37,7 +37,7 @@ copies nothing.
   opened it on. The Document Server writes `api.js` again from `api.js.tpl` at
   each start, so the patch applies to both.
 
-The editors are ElixirOffice's, unchanged.
+Apart from their API script, the editors are ElixirOffice's, unchanged.
 
 ## Origin check
 
@@ -124,5 +124,7 @@ which starts more slowly.
   tag and its digest. The next publish copies it into Harbor. If the patch no
   longer applies, make it again on the new `api.js`. If the new `api.js` already
   ignores other origins, `build.sh` stops and says so: the patch may then be
-  dropped.
+  dropped. Then update the version where this README and the repository's README
+  give it, and the counts of [Analytics](#analytics) from the output of the
+  analytics check.
 - **Twake Scribe:** set `TWAKE_DRIVE_COMMIT` in `build.sh`.

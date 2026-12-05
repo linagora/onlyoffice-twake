@@ -80,6 +80,10 @@ Merging to `main` republishes `onlyoffice-noanalytics:latest`, `onlyoffice:lates
 image and the ElixirOffice image can also be rebuilt on their own from the Actions
 tab.
 
+Each publish of the ElixirOffice image first copies its base, ElixirOffice's image,
+into the same Harbor project, as `elixiroffice-server:<ElixirOffice's tag>`
+([`elixiroffice/README.md`](elixiroffice/README.md#the-base-copied-into-harbor)).
+
 ## Building locally
 
 To debug a build. These produce local images; publishing goes through CI.
@@ -133,7 +137,7 @@ git tag v1.0.6
 git push origin v1.0.6
 ```
 
-The tag must match `v[0-9]+.[0-9]+.[0-9]+*`; pushing it builds the multi-arch images,
+The tag must match `v[0-9]+.[0-9]+.[0-9]+*`; pushing it builds the images,
 pushes the versioned tags to Harbor, and opens a GitHub release with generated notes.
 
 ## Verification
