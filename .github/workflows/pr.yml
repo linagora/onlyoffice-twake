@@ -39,6 +39,8 @@ jobs:
       - uses: actions/checkout@v5
       - name: Test the analytics check
         run: ./euro-office/check-analytics.test.sh
+      - name: Test the accent band check
+        run: ./euro-office/check-accent-band.test.sh
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Check the editors, build the image and smoke-test it

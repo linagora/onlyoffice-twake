@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 # Build the Euro-Office image: Euro-Office's Document Server with Twake Scribe and
-# the plugin bootstrap files of plugins/v1 in its plugin directory.
+# the plugin bootstrap files of plugins/v1 in its plugin directory, and without the
+# accent band of its main editors (no-accent-band.css).
 #
-#   1. Checks the editors of the base for analytics, on each platform. The overlay
-#      only adds folders to the plugin directory, so the image serves these
-#      editors unchanged.
-#   2. Builds Twake Scribe at the pinned Twake Drive commit, and assembles the
-#      context of the Scribe overlay (../scribe/Dockerfile).
-#   3. Builds the image for the platform of the Docker host, loads it, and runs
+#   1. Checks the editors of the base, on each platform: for analytics, and that
+#      no-accent-band.css still fits the stylesheets of the main editors, which
+#      must be the same on every platform (check-accent-band.sh). The overlay adds
+#      folders to the plugin directory and rules at the end of five stylesheets,
+#      which send nothing: the analytics check of the base holds for the image.
+#   2. Appends no-accent-band.css to the stylesheet of each main editor.
+#   3. Builds Twake Scribe at the pinned Twake Drive commit, and assembles the
+#      context of the Scribe overlay (../scribe/Dockerfile), with one more COPY at
+#      its end for the stylesheets.
+#   4. Builds the image for the platform of the Docker host, loads it, and runs
 #      smoke-test.sh on it.
-#   4. Unless PUSH=false, builds every platform and pushes one multi-arch tag with
+#   5. Unless PUSH=false, builds every platform and pushes one multi-arch tag with
 #      ../dist/push-multiarch.sh.
 #
 # Prerequisites: docker login <registry>, to push.
@@ -38,14 +43,18 @@ TWAKE_DRIVE_COMMIT=663fc89697134b8e09c5e6982fd6c1339280e6af
 # Where Euro-Office keeps its editors and its plugins.
 EDITORS_DIR=/var/www/euro-office/documentserver/web-apps/apps
 PLUGIN_DIR=/var/www/euro-office/documentserver/sdkjs-plugins
+# The main editors, whose page draws the accent band (no-accent-band.css), as
+# check-accent-band.sh and smoke-test.sh list them.
+MAIN_EDITORS='documenteditor spreadsheeteditor presentationeditor pdfeditor visioeditor'
 
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 
 docker buildx inspect oo-builder >/dev/null 2>&1 || \
   docker buildx create --name oo-builder --driver docker-container --bootstrap >/dev/null
 
-# 1. The editors of the base, exported for each platform. The image makes their
-#    directories read-only, hence the --chmod.
+# 1. The editors of the base, exported for each platform, and checked. The image
+#    makes their directories read-only, hence the --chmod.
+trees=()
 for platform in ${PLATFORMS//,/ }; do
   editors="$WORK/editors/${platform//\//-}"
   echo "### analytics check, $platform"
@@ -54,15 +63,30 @@ for platform in ${PLATFORMS//,/ }; do
     | docker buildx build --builder oo-builder --platform "$platform" -q \
         --output "type=local,dest=$editors" - >/dev/null
   "$HERE/check-analytics.sh" "$editors/apps"
+  trees+=("$editors/apps")
+done
+echo "### accent band check"
+"$HERE/check-accent-band.sh" "${trees[@]}"
+
+# 2. The stylesheet of each main editor, with no-accent-band.css at its end, in
+#    the overlay context's apps/. It is the first platform's, for every platform:
+#    check-accent-band.sh checked that they are the same.
+CTX="$WORK/context"
+for editor in $MAIN_EDITORS; do
+  stylesheet="$editor/main/app.css"
+  mkdir -p "$CTX/apps/$editor/main"
+  cat "${trees[0]}/$stylesheet" "$HERE/no-accent-band.css" > "$CTX/apps/$stylesheet"
 done
 
-# 2. The overlay context: Twake Scribe and the bootstrap files, in plugins/.
-CTX="$WORK/context"
+# 3. The rest of the overlay context: Twake Scribe and the bootstrap files, in
+#    plugins/, and the overlay's Dockerfile, with one more COPY at its end that
+#    puts apps/ over the base's editors.
 TWAKE_DRIVE_REF="$TWAKE_DRIVE_COMMIT" "$ROOT/scribe/build-plugin.sh" "$CTX/plugins"
 cp -R "$HERE/plugins/." "$CTX/plugins/"
 cp "$ROOT/scribe/Dockerfile" "$CTX/Dockerfile"
+echo "COPY apps/ $EDITORS_DIR/" >> "$CTX/Dockerfile"
 
-# 3. The image for the Docker host, smoke-tested.
+# 4. The image for the Docker host, smoke-tested.
 native="linux/$(docker version --format '{{.Server.Arch}}')"
 echo "### build $native, then smoke test"
 docker buildx build --builder oo-builder --platform "$native" \
@@ -70,7 +94,7 @@ docker buildx build --builder oo-builder --platform "$native" \
   --load -t "$IMAGE" "$CTX"
 "$HERE/smoke-test.sh" "$IMAGE"
 
-# 4. Every platform, pushed as one multi-arch tag.
+# 5. Every platform, pushed as one multi-arch tag.
 if [ "$PUSH" = false ]; then
   echo "Built and tested, not pushed (PUSH=false): $IMAGE"
   exit 0
