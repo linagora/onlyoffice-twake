@@ -76,7 +76,7 @@ for file in plugins.js plugins-ui.js plugins.css 3rd-Party.txt LICENSE; do
   same "v1/$file" "/sdkjs-plugins/v1/$file" "$HERE/plugins/v1/$file"
 done
 # The stylesheet of each main editor ends with the rules that remove the accent band.
-# The main editors, as build.sh lists them.
+# The main editors, as build.sh and check-accent-band.sh list them.
 for editor in documenteditor spreadsheeteditor presentationeditor pdfeditor visioeditor; do
   ends_with "no accent band, $editor" "/web-apps/apps/$editor/main/app.css" \
     "$HERE/no-accent-band.css"

@@ -3,9 +3,11 @@
 # the plugin bootstrap files of plugins/v1 in its plugin directory, and without the
 # accent band of its main editors (no-accent-band.css).
 #
-#   1. Checks the editors of the base for analytics, on each platform. The overlay
-#      adds folders to the plugin directory and rules at the end of five
-#      stylesheets, which send nothing: the check of the base holds for the image.
+#   1. Checks the editors of the base, on each platform: for analytics, and that
+#      no-accent-band.css still fits the stylesheets of the main editors, which
+#      must be the same on every platform (check-accent-band.sh). The overlay adds
+#      folders to the plugin directory and rules at the end of five stylesheets,
+#      which send nothing: the analytics check of the base holds for the image.
 #   2. Appends no-accent-band.css to the stylesheet of each main editor.
 #   3. Builds Twake Scribe at the pinned Twake Drive commit, and assembles the
 #      context of the Scribe overlay (../scribe/Dockerfile), with one more COPY at
@@ -42,7 +44,7 @@ TWAKE_DRIVE_COMMIT=663fc89697134b8e09c5e6982fd6c1339280e6af
 EDITORS_DIR=/var/www/euro-office/documentserver/web-apps/apps
 PLUGIN_DIR=/var/www/euro-office/documentserver/sdkjs-plugins
 # The main editors, whose page draws the accent band (no-accent-band.css), as
-# smoke-test.sh lists them.
+# check-accent-band.sh and smoke-test.sh list them.
 MAIN_EDITORS='documenteditor spreadsheeteditor presentationeditor pdfeditor visioeditor'
 
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
@@ -63,9 +65,12 @@ for platform in ${PLATFORMS//,/ }; do
   "$HERE/check-analytics.sh" "$editors/apps"
   trees+=("$editors/apps")
 done
+echo "### accent band check"
+"$HERE/check-accent-band.sh" "${trees[@]}"
 
 # 2. The stylesheet of each main editor, with no-accent-band.css at its end, in
-#    the overlay context's apps/. It is the first platform's, for every platform.
+#    the overlay context's apps/. It is the first platform's, for every platform:
+#    check-accent-band.sh checked that they are the same.
 CTX="$WORK/context"
 for editor in $MAIN_EDITORS; do
   stylesheet="$editor/main/app.css"

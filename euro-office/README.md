@@ -41,6 +41,18 @@ stylesheets: rules of the same selectors, after Euro-Office's, so that they win.
 takes them from the first platform, for every platform. The smoke test checks that
 the image serves them with `no-accent-band.css` at their end, and reads that end only.
 
+`build.sh` first runs `check-accent-band.sh` on the stylesheets of the base, from
+every platform. It fails when:
+
+- `no-accent-band.css` has no line that opens a rule: a selector, ending with `{`;
+- the stylesheet of a main editor lacks one of these lines;
+- it is missing on a platform, or differs between platforms.
+
+`check-accent-band.test.sh` tests it on small trees. The check reads the selectors,
+not how Euro-Office draws the band: a band drawn by other rules goes through, and so
+does a sixth main editor, as `build.sh`, `check-accent-band.sh` and `smoke-test.sh`
+each list the five.
+
 ## Analytics
 
 Euro-Office's editors still call `Common.component.Analytics.trackEvent`, but the
@@ -110,6 +122,9 @@ the container at the end.
 ## Update
 
 - **Euro-Office:** set `BASE_IMAGE` in `build.sh` to the new tag and its digest. The
-  next build checks the new editors.
+  next build checks the new editors. When `check-accent-band.sh` fails because their
+  stylesheets lost the rules of the band, see whether the band is gone: if it is,
+  drop `no-accent-band.css`, `check-accent-band.sh` and its test, and their steps in
+  `build.sh`, `smoke-test.sh` and the PR workflow.
 - **Twake Scribe:** set `TWAKE_DRIVE_COMMIT` in `build.sh`.
 - **Bootstrap files:** see [`plugins/v1/README.md`](plugins/v1/README.md).

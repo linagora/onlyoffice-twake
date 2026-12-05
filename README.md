@@ -141,7 +141,7 @@ Checked on served builds:
 | `build-webapps.sh` | Clone + patch + grunt build -> `dist/apps/` |
 | `dist/` | Analytics-free overlay (`Dockerfile`) + multi-arch push engine (`push-multiarch.sh`); see `dist/README.md` |
 | `scribe/` | Scribe overlay (`Dockerfile`, `build-plugin.sh`, `build-scribe.sh`); see `scribe/README.md` |
-| `euro-office/` | Euro-Office image (`build.sh`, analytics check, removal of the accent band, smoke test, plugin bootstrap files); see `euro-office/README.md` |
+| `euro-office/` | Euro-Office image (`build.sh`, analytics check, removal of the accent band and its check, smoke test, plugin bootstrap files); see `euro-office/README.md` |
 | `.github/workflows/` | CI: build on PR, publish `latest` on `main`, publish a version on a `v*` tag |
 
 `web-apps/`, `dist/apps/`, and `node_modules/` are generated and git-ignored.
