@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Run a container of a Euro-Office image and check what it serves: its
-# healthcheck, its editor API script, Twake Scribe from its plugin directory,
-# and the plugin bootstrap files of plugins/v1 with their license and notices.
+# healthcheck, its editor API script, Twake Scribe from its plugin directory, the
+# plugin bootstrap files of plugins/v1 with their license and notices, and the
+# stylesheets of its main editors with no-accent-band.css at their end.
 #
 # The container has no network: the checks run inside it, through docker exec.
 # It is stopped and removed at the end.
@@ -23,6 +24,10 @@ trap remove EXIT
 
 # The body of a page the container serves.
 get() { docker exec "$container" curl -fsS "http://localhost$1"; }
+# The same through redirects, as a browser follows them: the stylesheets of the
+# editors redirect from /web-apps/apps/ to their path with the Document Server's
+# version.
+get_followed() { docker exec "$container" curl -fsSL "http://localhost$1"; }
 
 failed=0
 report() {  # <ok|FAIL> <what>
@@ -55,12 +60,26 @@ same() {  # <what> <path> <file of the repository>
     report FAIL "$1: $2 differs from ${3#"$HERE"/}"
   fi
 }
+ends_with() {  # <what> <path> <file of the repository>
+  # $((...)) drops the spaces that wc puts before the count, on macOS.
+  if get_followed "$2" 2>/dev/null | tail -c "$(($(wc -c < "$3")))" | cmp -s - "$3"; then
+    report ok "$1"
+  else
+    report FAIL "$1: $2 does not end with ${3#"$HERE"/}"
+  fi
+}
 
 contains "editor API script" /web-apps/apps/api/documents/api.js DocsAPI
 contains "Twake Scribe" /sdkjs-plugins/twake-scribe/config.json "$TWAKE_SCRIBE_GUID"
 contains "Twake Scribe in the plugin list" /plugins.json /sdkjs-plugins/twake-scribe/config.json
 for file in plugins.js plugins-ui.js plugins.css 3rd-Party.txt LICENSE; do
   same "v1/$file" "/sdkjs-plugins/v1/$file" "$HERE/plugins/v1/$file"
+done
+# The stylesheet of each main editor ends with the rules that remove the accent band.
+# The main editors, as build.sh and check-accent-band.sh list them.
+for editor in documenteditor spreadsheeteditor presentationeditor pdfeditor visioeditor; do
+  ends_with "no accent band, $editor" "/web-apps/apps/$editor/main/app.css" \
+    "$HERE/no-accent-band.css"
 done
 
 if [ "$failed" -ne 0 ]; then

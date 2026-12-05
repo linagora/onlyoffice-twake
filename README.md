@@ -40,8 +40,9 @@ customization is a thin **overlay** layered onto that image:
 
 The **Euro-Office** image (`euro-office/`) layers the same Scribe overlay onto
 Euro-Office's community image, in Euro-Office's plugin directory, with the plugin
-bootstrap files that image lacks. Its build fails when the editors it serves can
-still send analytics.
+bootstrap files that image lacks, and removes the accent band that Euro-Office's
+main editors draw at the top of their page. Its build fails when the editors it serves
+can still send analytics.
 
 ### Analytics scope
 
@@ -140,7 +141,7 @@ Checked on served builds:
 | `build-webapps.sh` | Clone + patch + grunt build -> `dist/apps/` |
 | `dist/` | Analytics-free overlay (`Dockerfile`) + multi-arch push engine (`push-multiarch.sh`); see `dist/README.md` |
 | `scribe/` | Scribe overlay (`Dockerfile`, `build-plugin.sh`, `build-scribe.sh`); see `scribe/README.md` |
-| `euro-office/` | Euro-Office image (`build.sh`, analytics check, smoke test, plugin bootstrap files); see `euro-office/README.md` |
+| `euro-office/` | Euro-Office image (`build.sh`, analytics check, removal of the accent band and its check, smoke test, plugin bootstrap files); see `euro-office/README.md` |
 | `.github/workflows/` | CI: build on PR, publish `latest` on `main`, publish a version on a `v*` tag |
 
 `web-apps/`, `dist/apps/`, and `node_modules/` are generated and git-ignored.
