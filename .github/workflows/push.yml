@@ -34,3 +34,11 @@ jobs:
     with:
       image_tag: latest
     secrets: inherit
+
+  # Its base is ElixirOffice's, so it waits for no other job either.
+  elixiroffice:
+    name: Publish ElixirOffice latest
+    uses: ./.github/workflows/publish-elixiroffice.yml
+    with:
+      image_tag: latest
+    secrets: inherit

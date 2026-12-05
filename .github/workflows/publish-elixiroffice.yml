@@ -1,0 +1,70 @@
+name: Publish ElixirOffice image to Harbor
+
+# Publishes the ElixirOffice image, for linux/amd64 only: ElixirOffice's Document
+# Server with Twake Scribe and the origin check. elixiroffice/build.sh copies
+# ElixirOffice's image from its author's registry into Harbor and builds from that
+# copy, then checks the image's editors for analytics, smoke-tests a container of
+# it, and only then pushes it.
+#
+# Called by push.yml (latest) and release.yml (<version>-scribe). Also
+# dispatchable on its own, to publish a free-form label without cutting a release.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: 'Released version: publishes <version>-scribe. Leave empty to use image_tag.'
+        required: false
+        type: string
+      image_tag:
+        description: 'Tag to publish when version is empty, e.g. latest'
+        required: false
+        type: string
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Tag to publish, e.g. 0.9.6-scribe-2026-12-05.1'
+        required: true
+        type: string
+
+# A fixed prefix, as in publish-scribe.yml: when this is called from another
+# workflow, github.workflow is the caller's name.
+concurrency:
+  group: publish-elixiroffice-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build, test and push the ElixirOffice image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Resolve tag
+        id: tag
+        env:
+          VERSION: ${{ inputs.version }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          if [ -n "${VERSION}" ]; then
+            echo "image=${VERSION}-scribe" >> "$GITHUB_OUTPUT"
+          else
+            echo "image=${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Harbor
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.HARBOR_REGISTRY }}
+          username: ${{ secrets.HARBOR_USER }}
+          password: ${{ secrets.HARBOR_PASSWORD }}
+
+      # build.sh copies the base and pushes the image with dist/regctl.sh, for the
+      # chunked uploads that Harbor's proxy requires.
+      - name: Copy the base, check, build, test and push (amd64, chunked)
+        env:
+          IMAGE: ${{ secrets.HARBOR_REGISTRY }}/${{ secrets.HARBOR_PROJECT }}/elixiroffice:${{ steps.tag.outputs.image }}
+        run: ./elixiroffice/build.sh
