@@ -42,7 +42,8 @@ The editors are ElixirOffice's, unchanged.
 ## Origin check
 
 `check-origin.sh` reads an editor API script on its standard input and runs it in
-a fake page (`check-origin.js`, with Node's image). It opens an editor with
+a fake page (`check-origin.js`, in a container of Node's image, without network).
+It opens an editor with
 `DocsAPI.DocEditor`, as Drive does, then sends each request:
 
 - from the editor's frame, at the editor's origin: each must be handled;

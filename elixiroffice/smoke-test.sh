@@ -4,8 +4,9 @@
 # ElixirOffice keeps in that directory, and its editor API script with the origin
 # check (check-origin.sh).
 #
-# The container has no network: the checks run inside it, through docker exec.
-# It is stopped and removed at the end. The image is linux/amd64 only: on another
+# The container has no network: the checks fetch what it serves through docker
+# exec, and the origin check runs without network too. It is stopped and removed
+# at the end. The image is linux/amd64 only: on another
 # host, Docker emulates it, and the Document Server starts more slowly.
 #
 # Usage: elixiroffice/smoke-test.sh <image>
