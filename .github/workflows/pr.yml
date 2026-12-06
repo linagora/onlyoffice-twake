@@ -48,3 +48,18 @@ jobs:
           IMAGE: euro-office:pr
           PUSH: 'false'
         run: ./euro-office/build.sh
+
+  elixiroffice:
+    name: Build and test the ElixirOffice image (no push)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      # From ElixirOffice's image on its author's registry: a pull request copies
+      # nothing into Harbor.
+      - name: Check the origin check, build the image, check its editors and smoke-test it
+        env:
+          IMAGE: elixiroffice:pr
+          PUSH: 'false'
+        run: ./elixiroffice/build.sh

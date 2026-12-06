@@ -9,6 +9,8 @@
 #   - a folder mentions trackEvent but none of its files defines it, so the check
 #     cannot tell what the calls of that folder do.
 # It reads every text file of the tree: scripts, pages, source maps and help.
+# ElixirOffice's editors have the same stub; ../elixiroffice/build.sh checks them
+# with it too.
 #
 # Usage: euro-office/check-analytics.sh <web-apps/apps directory>
 set -euo pipefail

@@ -19,8 +19,15 @@ the proxy timeout, and regctl resumes from the last offset on failure. Because
 regctl pushes the multi-arch index directly, there are no per-arch helper tags to
 create or clean up.
 
-`regctl` is downloaded (a pinned static binary) if it is not already on `PATH`, and
-it reuses the `docker login` credentials, so no extra setup is needed.
+`regctl.sh` runs `regctl` with these settings: it downloads `regctl` (a pinned static
+binary) if it is not already on `PATH`, and reuses the `docker login` credentials of
+the registry, so no extra setup is needed. `push-multiarch.sh` pushes its images
+with it, and [`../elixiroffice/build.sh`](../elixiroffice/) copies ElixirOffice's
+image into Harbor with it:
+
+```bash
+dist/regctl.sh harbor.example.com image copy <source> harbor.example.com/<repo:tag>
+```
 
 ## Usage
 
@@ -41,7 +48,7 @@ Environment:
 | `BASE_IMAGE` | passed as `--build-arg BASE_IMAGE` when the Dockerfile takes one |
 | `PLUGIN_DIR` | passed as `--build-arg PLUGIN_DIR` when set (the Scribe overlay's plugin directory) |
 | `PLATFORMS` | platforms to build (default `linux/amd64,linux/arm64`) |
-| `BLOB_CHUNK` | chunk size in bytes (default `16000000`) |
+| `BLOB_CHUNK` | chunk size in bytes (default `16000000`), read by `regctl.sh` |
 
 ## arm64 emulation
 
